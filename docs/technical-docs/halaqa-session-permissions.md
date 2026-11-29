@@ -4,7 +4,7 @@
 
 | Claim | Constant | Unlocks |
 | ----- | -------- | ------- |
-| Manage halaqa sessions | `ManageHalaqaSessionsClaim` | Create session, meeting link, start/end/cancel, attendance |
+| Manage halaqa sessions | `ManageHalaqaSessionsClaim` | Create session, meeting link, start/end, attendance; **cancel** and **restore** (admin claim only) |
 | Evaluate halaqa sessions | `EvaluateHalaqaSessionsClaim` | Open draft/submitted evaluation, save draft, submit, record outcome |
 
 Both live in the **Halaqat** tenant claim group (`TenantPoliciesHelper`).
@@ -13,6 +13,7 @@ Both live in the **Halaqat** tenant claim group (`TenantPoliciesHelper`).
 
 ```text
 canManageSession = isAssignedHalaqaTeacher OR hasClaim(ManageHalaqaSessionsClaim)
+canCancelRestore = hasClaim(ManageHalaqaSessionsClaim) only
 canEvaluate      = isAssignedHalaqaTeacher OR hasClaim(EvaluateHalaqaSessionsClaim)
 ```
 

@@ -40,7 +40,8 @@ Tenant-scoped APIs for the Qur'an Halaqa product: students, parents, teachers, h
 | [features/narration-reports.md](features/narration-reports.md) | Narration reports CRUD |
 | [features/student-payments.md](features/student-payments.md) | Student payments and allocations |
 | [features/student-assignments.md](features/student-assignments.md) | Assignments and submissions |
-| [features/student-settings-and-grades.md](features/student-settings-and-grades.md) | Revision settings, daily limits, halaqa grades |
+| [features/student-settings-and-grades.md](features/student-settings-and-grades.md) | Halaqa grades |
+| [technical-docs/revision-submissions.md](technical-docs/revision-submissions.md) | Revision submissions (التسليمات) and session report (تقارير الحلقة) |
 | [features/student-parents.md](features/student-parents.md) | Student–parent linking |
 | [features/dashboard.md](features/dashboard.md) | Tenant dashboard |
 | [features/ranking.md](features/ranking.md) | Ranking (e.g. top students) |

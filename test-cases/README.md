@@ -209,28 +209,25 @@ tc evidence renumber
 
 That migrates legacy flat folders (`55-PLAT-HOST-AUTH-001`) into the nested layout.
 
-## Revision daily (check-in)
+## Revision submissions (التسليمات / تقارير الحلقة)
+
+Replaced daily revision on 2026-11-27 (review, correction, audio, listener and policy cases were removed).
+
+| File | Layer |
+| ---- | ----- |
+| [`revision-submissions/backend/revision-submissions-test-cases.md`](revision-submissions/backend/revision-submissions-test-cases.md) | Submit rules, session report |
+| [`revision-submissions/frontend/revision-submissions-test-cases.md`](revision-submissions/frontend/revision-submissions-test-cases.md) | التسليمات page, تقارير الحلقة card |
+
+## Halaqa schedule, session date and student timezone
 
 | File | Layer |
 | ---- | ----- |
 | [`revision-daily/backend/halaqa-schedule-test-cases.md`](revision-daily/backend/halaqa-schedule-test-cases.md) | Halaqa schedule + timezone |
+| [`revision-daily/frontend/halaqa-schedule-test-cases.md`](revision-daily/frontend/halaqa-schedule-test-cases.md) | Schedule UI |
 | [`revision-daily/backend/session-date-admin-test-cases.md`](revision-daily/backend/session-date-admin-test-cases.md) | Admin session date |
 | [`revision-daily/frontend/session-date-admin-test-cases.md`](revision-daily/frontend/session-date-admin-test-cases.md) | Session date UI |
 | [`revision-daily/backend/student-timezone-test-cases.md`](revision-daily/backend/student-timezone-test-cases.md) | Student timezone |
 | [`revision-daily/frontend/student-timezone-test-cases.md`](revision-daily/frontend/student-timezone-test-cases.md) | Student form timezone |
-| [`revision-daily/backend/daily-revision-schema-test-cases.md`](revision-daily/backend/daily-revision-schema-test-cases.md) | Log table / enum |
-| [`revision-daily/backend/daily-revision-window-test-cases.md`](revision-daily/backend/daily-revision-window-test-cases.md) | Window helper |
-| [`revision-daily/backend/daily-revision-coverage-test-cases.md`](revision-daily/backend/daily-revision-coverage-test-cases.md) | Coverage helper |
-| [`revision-daily/backend/daily-revision-submit-test-cases.md`](revision-daily/backend/daily-revision-submit-test-cases.md) | PUT submit |
-| [`revision-daily/backend/daily-revision-audio-test-cases.md`](revision-daily/backend/daily-revision-audio-test-cases.md) | Audio limits |
-| [`revision-daily/frontend/daily-revision-record-test-cases.md`](revision-daily/frontend/daily-revision-record-test-cases.md) | Recorder |
-| [`revision-daily/backend/daily-revision-report-test-cases.md`](revision-daily/backend/daily-revision-report-test-cases.md) | GET report |
-| [`revision-daily/backend/daily-revision-correction-test-cases.md`](revision-daily/backend/daily-revision-correction-test-cases.md) | POST correct |
-| [`revision-daily/frontend/daily-revision-correction-test-cases.md`](revision-daily/frontend/daily-revision-correction-test-cases.md) | Correction UI |
-| [`revision-daily/frontend/daily-revision-submit-test-cases.md`](revision-daily/frontend/daily-revision-submit-test-cases.md) | Assignment panel |
-| [`revision-daily/backend/daily-revision-audio-cleanup-test-cases.md`](revision-daily/backend/daily-revision-audio-cleanup-test-cases.md) | Outcome + 7-day cleanup |
-| [`revision-daily/frontend/daily-revision-evaluation-view-test-cases.md`](revision-daily/frontend/daily-revision-evaluation-view-test-cases.md) | Teacher eval + report |
-| [`revision-daily/frontend/halaqa-schedule-test-cases.md`](revision-daily/frontend/halaqa-schedule-test-cases.md) | Schedule UI |
 
 ## Backend
 

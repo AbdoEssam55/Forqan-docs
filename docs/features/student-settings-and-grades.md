@@ -1,27 +1,19 @@
-# Student Settings and Grades
+# Student Halaqa Grades
 
 ## Overview
 
-Three controllers manage student-related settings and grades: **StudentRevisionSettings** (revision/muraaja'ah settings per student or global), **StudentDailyRevisionLimits** (daily revision limits), and **StudentHalaqaGrades** (grades or progress in a halaqa). All require tenant authentication and appropriate tenant claims.
+**StudentHalaqaGrades** records grades or progress for a student in a halaqa. It requires tenant authentication and the appropriate tenant claims.
 
-## Base routes
+The former **StudentRevisionSettings** and **StudentDailyRevisionLimits** APIs were removed with the daily revision system (2026-11-27); revision submissions are described in `docs/technical-docs/revision-submissions.md`.
 
-- `/API/V01/StudentRevisionSettings`
-- `/API/V01/StudentDailyRevisionLimits`
+## Base route
+
 - `/API/V01/StudentHalaqaGrades`
 
-## Main operations (each controller)
+## Main operations
 
-Standard CRUD pattern: `GET List`, `POST List`, `GET {id}`, `POST create`, `PUT {id}`, `DELETE {id}` (exact routes follow `CustomRouter.BaseRouting`). Use cases:
+Standard CRUD pattern: `GET List`, `POST List`, `GET {id}`, `POST create`, `PUT {id}`, `DELETE {id}` (exact routes follow `CustomRouter.BaseRouting`). Use it to record or read grade/progress for a student in a specific halaqa.
 
-- **StudentRevisionSettings**: Configure how revision is tracked or required for a student.
-- **StudentDailyRevisionLimits**: Set or read daily revision limits (e.g. max pages per day).
-- **StudentHalaqaGrades**: Record or read grade/progress for a student in a specific halaqa.
+## Controller
 
-See each controller for policy and route constants.
-
-## Controllers
-
-`Alforqan.Api/Controllers/StudentRevisionSettings/StudentRevisionSettingsController.cs`  
-`Alforqan.Api/Controllers/StudentDailyRevisionLimits/StudentDailyRevisionLimitsController.cs`  
 `Alforqan.Api/Controllers/StudentHalaqaGrades/StudentHalaqaGradesController.cs`

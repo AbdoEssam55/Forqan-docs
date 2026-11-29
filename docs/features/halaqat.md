@@ -1,5 +1,11 @@
 # Halaqat
 
+## Session date
+
+- Only **Admin** may change `HalaqaSession.ScheduledAt` on update; halaqa teachers may edit other fields.
+- **Creating** a session is admin-only (`HalaqaSessionStartPolicy.TeacherMayCreate` returns the admin flag, so a teacher gets 403). An Admin may use any future instant, including a weekday that is not in `HalaqaSchedules`. This was decided on purpose, replacing the earlier "teacher may create on a schedule weekday" idea.
+- Halaqa must have at least one schedule row and a timezone before non-admin session create.
+
 ## Overview
 
 Halaqat are study groups (circles) within a tenant. Each halaqa can have a teacher and enrolled students. The Halaqat API provides CRUD and paginated list with search. All endpoints require tenant authentication and appropriate tenant claims (e.g. ViewHalaqat, CreateHalaqa, UpdateHalaqa, DeleteHalaqa).
