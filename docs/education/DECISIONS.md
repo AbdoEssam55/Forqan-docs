@@ -1,0 +1,32 @@
+# Education section: decisions
+
+Status as of 2026-12-11. "Answered from code" means I read the repos; "Open" needs Abdo or Omar.
+
+| # | Question | Answer | Source |
+|---|----------|--------|--------|
+| 1 | Can we add a foundation teacher role with custom permissions? | **Yes, via claims.** Permissions are claims (`TenantPoliciesHelper`), stored per user. System roles are fixed in code, but any user can hold extra claims. Decision: a foundation teacher is a normal **Teacher** given the new `AccessEducationClaim` by an admin. No new role. Only Admin holds it by default (startup seeding tops up Admin users from the role defaults). | Answered from code |
+| 2 | Must a fee record link to a halaqa? | **Open for Stage 2+.** Not needed before fees are touched. | Open |
+| 3 | Where are images and audio stored? | **Not yet checked** (needed in Stage 5, EDU-012). | Open (code) |
+| 4 | Notifications | An `AppNotifications` entity exists, so in-platform notifications are likely usable. Not verified in detail (needed in Stage 5). | Partly answered |
+| 5 | Hosting | Production DB host appears in `appsettings.Production.json`; server type, RAM and plan are **not in the code**. Decides polling vs persistent connection (Stage 7). | Open (Abdo) |
+| 6 | Foundation students in first 3 months | Open (needed in Stage 8). | Open |
+| 7 | Games for foundation students from the start | Open (needed in Stage 6). | Open |
+| 8 | Who reviews content before publishing | Open (needed in Stage 5). | Open |
+| 9 | Feature-flag rollout | **Decided by Abdo (2026-12-11):** everything built stays visible to admin only; no test server; we test ourselves and show stakeholders after all stages. Implemented as flag + admin-only claim. | Abdo |
+| 10 | Order | Student flow first (Abdo's choice in the plan). | Plan |
+
+## Assumptions in the plan that turned out wrong or different
+
+- **Stack:** the backend is ASP.NET Core with EF Core and SQL Server; the frontend is Next.js. Not "Next.js with a relational database".
+- **Foundation teacher employee record:** the plan assumes an employee record with no login. In this codebase a `Teacher` row requires a `UserId` (a login) and carries `BaseSalary`. So the foundation teacher is an existing Teacher account plus the claim. Nothing to link, no second record.
+- **Feature flags** already exist (host-managed, per tenant, `TenantFeatureFlags`). EDU-007 reuses them with key `Education`; nothing new was invented.
+- **Existing test baseline:** `HifzProgressHelperTests.DefaultMemorizationRange_from_end_starts_at_nas_not_fatiha` fails on main before any of our changes.
+- Frontend `npx tsc --noEmit` reports 2 existing errors (`pdfjs-dist`, `html-to-image` not installed).
+
+## How "admin only until the end" is enforced
+
+1. Host sets the per-tenant flag `Education`. While off (or missing) every Education API returns 404 and the sidebar item is absent.
+2. `AccessEducationClaim` is in the Admin defaults only. Teacher, Student, Parent and Supervisor defaults do not include it (tested).
+3. Pages re-check with the server (`GET /Education/Access`), not just the sidebar.
+
+To give a foundation teacher access later: edit that teacher's claims and add the Education group's access claim.
