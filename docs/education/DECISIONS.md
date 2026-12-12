@@ -30,3 +30,10 @@ Status as of 2026-12-11. "Answered from code" means I read the repos; "Open" nee
 3. Pages re-check with the server (`GET /Education/Access`), not just the sidebar.
 
 To give a foundation teacher access later: edit that teacher's claims and add the Education group's access claim.
+
+
+## Decisions taken while building (2026-12-12)
+- **Teacher-to-student link:** a nullable `TeacherUserId` on `EducationEnrollments` (our own table). No link to halaqat, no 12th table.
+- **Learner permission:** `LearnEducationClaim` for Student and Parent roles; every learner request is also checked against the student's active Foundation enrollment (parents: only their own linked children).
+- **Marking:** exercises are marked on the server; the correct answer is never sent before the student answers.
+- **Q3 files (default taken):** local server storage. **Q7 (default):** the same games for foundation content. **Q8 (default):** a reviewed flag on lessons. **Q2:** not built. **Stage 7:** polling, no WebSocket.
