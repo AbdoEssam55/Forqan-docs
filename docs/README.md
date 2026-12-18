@@ -19,6 +19,7 @@ Platform administrators use the Host API to manage tenants, host users, roles, p
 | [features/host-branding.md](features/host-branding.md) | Platform (host) branding API |
 | [features/host-tenant-users.md](features/host-tenant-users.md) | Manage a tenant's users from host |
 | [technical-docs/frontend-release-2026-12-18-for-fixes.md](technical-docs/frontend-release-2026-12-18-for-fixes.md) | Frontend release notes: FOR-322 to FOR-48 batch (PRs #13 to #27) and FOR-57 |
+| [technical-docs/release-2026-12-18-sard-history-and-friendly-errors.md](technical-docs/release-2026-12-18-sard-history-and-friendly-errors.md) | Release notes: sard follows its own history, free sard covers stops, admin-only sard stop, revision open to the whole mushaf, friendly errors |
 | [technical-docs/host-api-overview-guide.md](technical-docs/host-api-overview-guide.md) | Host API route prefix and controller overview |
 | [features-explanation-docs/host-identity-system.md](features-explanation-docs/host-identity-system.md) | Host identity, auth, dual Identity architecture |
 | [features-explanation-docs/host-support-plans-feature.md](features-explanation-docs/host-support-plans-feature.md) | Support plans purpose and design |

@@ -28,5 +28,5 @@ Checked before the push: 70 unit tests pass, typecheck is clean, `npm run build`
 
 ## Not included
 
-- `fix/sard-continue-from-last-stop` (both repos) is held back until Abdo decides. It is not in `main`.
+- `fix/sard-continue-from-last-stop` (both repos) was held back at the time and released later the same day: see [release-2026-12-18-sard-history-and-friendly-errors.md](release-2026-12-18-sard-history-and-friendly-errors.md).
 - FOR-53, FOR-43, FOR-183 and FOR-230 are waiting on checks.
