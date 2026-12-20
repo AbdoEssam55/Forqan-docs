@@ -31,3 +31,28 @@ Backend: 680 pass, 1 old failure (`HifzProgressHelperTests`, failing before this
 
 ### Open item
 Native drag and drop needs one manual try in a real browser by Abdo (the arrows cover the same function and are keyboard accessible).
+
+## EDU-012: lesson editing, image and audio upload (2026-12-20)
+
+### Storage (Q3, answered from code)
+Files go to `wwwroot/education/images` and `wwwroot/education/audios` on the API server and are served by the existing static-file middleware. Production already mounts a persistent volume at `/app/wwwroot` (`docs/technical-docs/github-actions-deploy.md` in the backend repo), so uploads survive deploys. No schema change, no migration.
+
+### Rules
+- Images: decoded to prove they are pictures, shrunk to at most 1280 px on the long side, re-encoded (JPEG, or PNG when there is transparency). Limit 10 MB before compression.
+- Audio: mp3, m4a, wav, ogg, checked by the file signature (a renamed text file is refused). Limit 15 MB.
+- Stored under a random name; the client's file name is never used. A card can only point at our own media URLs (not an outside address).
+
+### API, real tokens (23 checks, all passed)
+Upload an image (a 6.4 MB test picture became 570 KB and is served back as a static file), upload audio, refuse a fake image, a fake audio file, a wrong extension, an unknown kind (404) and an image over 10 MB (413); add text, image and audio cards, refuse a card with an outside URL or empty text; reorder, edit and delete cards; edit lesson title, type and intro text; lesson detail returns cards in order. Foundation teacher, student and parent are refused (403) on detail, add card, upload and delete; no token is 401.
+
+### Browser
+As the TEST admin: open a lesson from the tree, upload an image through the real file input, add it with a caption, add a text card, move a card up, save the lesson title. The preview shows the lesson exactly as the student sees it (it uses the same card component as the student screen). As the TEST student: a published lesson with an image card shows the image.
+
+### Bug found by live testing, fixed on the spot (Stage 4 code)
+The student lesson screen used the stored media URL as it was (`/education/images/...`), which points at the API server, so any image or audio card would have been broken for students. Stage 4's seed had no media, so it never showed. Both screens now resolve media through the shared helper that profile pictures already use.
+
+### Tests
+Backend: 696 pass; the only failure is the old `HifzProgressHelperTests` one (one other test, `ErrorHandlerMiddlewareTests`, failed once in a parallel run, then passed alone and in three more full runs). Frontend: 87 unit tests pass; type-check clean.
+
+### Not captured
+A screenshot of the lesson editor with cards (the checks above were by automated browser; the page layout screenshot should be taken in the final Stage 5 pass).
