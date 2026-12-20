@@ -75,3 +75,14 @@ Stage 5 was done in this working session (about 21 working days in the plan's es
 - **Removed:** the six levels titled "TEST بيانات: ..." (the four loaded earlier plus two copies made since) with their lessons. Nothing else was touched.
 - **Added:** one draft course "منهج نور البيان" with six empty draft levels (الحروف وأشكالها، الحركات، المدود، السكون، التنوين، الشدّة), taken from the progression the Aya Kids page lists. They are placeholders to be renamed or reordered once Moataz confirms level one. No lessons, text, pictures or audio. Nothing is visible to students (drafts).
 - **Not checked:** a logged-in look at the new screens in the browser, and a browser run against a local database. Unit tests, type-check and the production build passed.
+
+## Nour Al-Bayan structure loaded and presentation mode live (2026-12-20)
+- **Sources for the level order** (public pages, not the book): the app store listing of Nour Al-Bayan (7 levels: letters, vowel marks, elongation, sukun, tanween, emphasis, recitation rules) and the stage list on a public learning site (letters, fatha, kasra, damma, madd, sukun, tanween, shaddah, connected reading). They do not fully agree, so the order below is a merge, **to be confirmed against Moataz's level one**.
+- **Loaded on the live site** (course "منهج نور البيان", all drafts, unreviewed, not visible to students): 11 levels and 125 lessons.
+  - الحروف الهجائية (28), الفتحة (28), الكسرة (28), الضمة (28), المدود (3), السكون (2), التنوين (3), الشدة (5).
+  - Empty for Moataz: التفخيم, أحكام التلاوة, القراءة المتصلة.
+  - Each lesson has plain text cards (the letter or mark itself and its name). **No book text, pictures or audio**: those come with level one. Lesson types use the existing ones (Letter, VowelMark) until EDU-010b.
+  - The loader is `docs/education/seed/nour-al-bayan-structure.py` (no password in it, repeat-safe: a second run added nothing).
+- **EDU-069 presentation mode, live** (backend `7739904`, frontend `466ae7e`, no migration): a full-screen, large-type view of a lesson for the teacher to share on Meet or Zoom. Keys: left arrow or space for next (the screen is right to left), right arrow for previous, F for full screen. The feed is cards only (no exercises or answers); teachers reach published lessons only, admins also reach drafts; students, parents and everyone else are refused. Entry point today: the "عرض في الحصة" button on the lesson editor (admins).
+- **Tests:** backend 757 pass, frontend 126 pass, type-check and build clean. **Not checked in a browser** (no logged-in look at the new screens).
+- **Not done yet in Stage 5b:** a way for a teacher (who cannot open the editor) to browse lessons and start presenting; EDU-068 class schedule, EDU-070 attendance, EDU-071 mastery, EDU-072 certificates. EDU-068 and EDU-070 each need a new table, so each needs a migration approved first.

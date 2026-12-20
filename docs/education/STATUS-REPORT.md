@@ -13,7 +13,7 @@ Owners: Abdo (UI and review), Omar (final approval on open questions), Moataz (c
 | 3 | Foundation teacher dashboard | Done. |
 | 4 | Student learning: content tables, curriculum, lesson, exercises, progress, parent read-only | Done. |
 | 5 | Content editor, assignment screen, progress report, guide | Done and live in production since 2026-12-20 (still admin-only behind the flag). See `STAGE-5-REPORT.md`. |
-| 5b | Course layer and live class (EDU-067 to 072), live sessions only | EDU-067 in progress. See `PLAN-ADDENDUM-2026-12-20.md`. |
+| 5b | Course layer and live class (EDU-067 to 072), live sessions only | EDU-067 (course layer) and EDU-069 (presentation mode) live. EDU-068, 070, 071, 072 not started. See `PLAN-ADDENDUM-2026-12-20.md` and `STAGE-5-REPORT.md`. |
 | 6 | Games on a content-agnostic engine, plus three foundation games (EDU-064 to 066) | **Not started.** |
 | 7 | Live room, contests (EDU-047, 048) before the collaborative whiteboard (EDU-044) | **Not started.** |
 | 8 | Stabilization, load tests, bug list, rollout plan | **Not started.** |
