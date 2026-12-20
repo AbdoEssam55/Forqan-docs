@@ -183,3 +183,7 @@ Screenshots: `screenshots/edu-021-sample-lesson-editor.png`, `edu-021-student-le
 Read back through the app's own API after seeding: the teacher dashboard shows 6 students and 2 needing follow-up; reports show completed lessons with scores of 100, 75, 25 and 0; the tree shows 5 live levels, 2 draft levels and one empty.
 Two mistakes of mine in the script were found and fixed while building it: it treated the API's "201 Created" for a new student as a failure, and its accuracy setting made every answer right. Neither affects the app.
 The local test database keeps all of this data.
+
+## EDU-062: one-page Arabic guide for Moataz (2026-12-20)
+`guide/guide-moataz-ar.pdf` (print-ready, one A4 page) and its source `guide/guide-moataz-ar.html` with the screenshots in `guide/img/` (taken from the real screens, using the sample lesson). Seven numbered steps, each with a picture: add a level, add a lesson, add cards (text, picture, audio and the file limits), add exercises (2 to 6 options, correct answer, optional picture), try it as the student sees it, review and publish, assign to students; plus a "remember" box (an edit removes the review tick, used content is unpublished and never deleted, copy, reordering, reports).
+Checked: it renders on exactly one page (the PDF has one page) and every picture loads. Written for Moataz in plain Arabic with no technical terms; the closing line sends questions to Abdo. Worth a read-through by Abdo before it goes to Moataz.
