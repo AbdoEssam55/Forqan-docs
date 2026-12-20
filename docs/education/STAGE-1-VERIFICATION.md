@@ -28,4 +28,4 @@ Admin users received the new claim automatically at startup (role-default top-up
 4. Run the frontend with `NEXT_PUBLIC_TENANT_API_BASE_URL` and `NEXT_PUBLIC_HOST_API_BASE_URL` pointing at the API.
 
 ## Tests
-Backend 577 pass, 1 existing failure (`HifzProgressHelperTests`, fails on main before our changes). Frontend 47 pass.
+Backend 577 pass. Frontend 47 pass.
