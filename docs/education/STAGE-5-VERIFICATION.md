@@ -134,3 +134,28 @@ The backend suite no longer has any failing or intermittently failing test (672 
 - **Intermittent failure, fixed (a race in test code):** `ErrorHandlerMiddlewareTests` and `MistakeHistoryHomeworkScopeTests` both installed a stub into the process-wide `ServiceProviderHelper.Provider`, so one could replace the other's stub while it ran. They now share one xUnit collection and use a per-test scope that restores the previous provider (`Tests/.../Support/ServiceProviderScope.cs`). Branch `fix/test-service-provider-race` (from `main`).
 - **Stale test, updated (code was right):** `HifzProgressHelperTests.DefaultMemorizationRange_from_end_starts_at_nas_not_fatiha` expected the behaviour from before commit `a7b3f0f` (2026-12-01, "Default new memorization starts at the ayah after the last memorized one"): open on the ayah already reached and span three. That commit deliberately changed it to open on the next ayah and span two, with a written reason, and the code follows it. The test is rewritten to the current rule and extended (no progress in both directions, start after the last memorized ayah, crossing a surah boundary such as Al-Ahqaf 46:35 to Al-Jathiya 45:1, and the explicit span). No production code changed. Branch `fix/hifz-default-range-test` (from `main`).
 - **Old type-check "errors" in earlier notes:** the two missing packages (`pdfjs-dist`, `html-to-image`) are declared in `package.json`; they were simply not installed on that machine at the time. With dependencies installed the type-check is clean.
+
+## EDU-020: progress report with PDF and image export (2026-12-20)
+
+### What it is (screen 11)
+- **Staff:** "التقارير التعليمية" under the Education sidebar item. Pick a student (an admin sees every foundation student; a foundation teacher only her own), see six summary cards and one row per lesson (level, lesson, status, score, date).
+- **Parent:** a "تقرير التقدم" tab next to the lessons on the parent's page, for the selected child (own children only).
+- **Export (the existing report tools, nothing new installed):** "طباعة / PDF" opens the shared branded report page (same logo, header rule, stat boxes and footer as the fee and attendance reports) whose print dialog saves a PDF; "تصدير صورة (JPG)" uses the existing exporter and downloads one JPG per A4 page.
+- No schema change.
+
+### What counts
+- The lessons the student was given by an active assignment (whole level or single lesson) that a student could open today (published lesson, published level), plus anything the student already worked on, even if it was unpublished or the assignment was cancelled afterwards, so history never disappears.
+- Status: completed (with score and completion date), in progress (start date), not started. Summary: assigned, completed, average score of completed lessons, correct answers (all recorded attempts), time from first open to completion, last activity.
+
+### API, real tokens (23 checks, all passed)
+The real TEST student completed a lesson through the API with 2 of 4 answers right (score 50). The teacher's report then showed it as completed with that score and date; the summary numbers (completed, attempts, correct answers) match the database exactly; counts add up; the average is the mean of completed scores; draft and unassigned lessons are absent; teacher name and track start are filled. Access: a teacher reading another teacher's student 403; admin reads any foundation student; a Quran-only student has no report (403); the teacher's list holds only her student; a parent reads her own child's report (200) but not another family's child (403); the other parent 403; a student on the parent route 403; student, parent, Quran-only student and a Quran teacher without the access claim all 403 on the staff routes; no token 401.
+
+### Browser
+As admin: picker, summary cards, lesson table; "طباعة / PDF" opens the branded page (logo, student name and code, track start, report date, six stat boxes, the lesson table, the Print/PDF and Export JPG buttons); "تصدير صورة" downloaded a real JPG (about 150 KB). As the parent: the report tab shows the child's report with both export buttons. As the foundation teacher: the picker holds only her own student. Screenshots: `screenshots/edu-020-report.png`, `edu-020-report-print-page.png`, `edu-020-parent-report.png`. Breadcrumb reads "القسم التعليمي > التقارير التعليمية".
+The browser's own print dialog (which turns the branded page into a PDF file) was not driven by the automated browser; the page that goes into it is what was checked.
+
+### Limitation found and logged (BUGS.md, EDU-B1)
+"Time" is first-open to completion (elapsed), not active time: a lesson opened today and finished tomorrow reads about 24 hours. The report label now says "المدة من البدء حتى الإكمال" so it is not misleading.
+
+### Tests
+Backend: 736 pass. Frontend: 107 unit tests pass; type-check and lint clean.
