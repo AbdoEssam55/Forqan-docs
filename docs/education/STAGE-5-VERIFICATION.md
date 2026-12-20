@@ -159,3 +159,21 @@ The browser's own print dialog (which turns the branded page into a PDF file) wa
 
 ### Tests
 Backend: 736 pass. Frontend: 107 unit tests pass; type-check and lint clean.
+
+## EDU-021: one real sample lesson built entirely through the editor (2026-12-20)
+
+The acceptance run for screens 8, 9 and 11, done only through the real screens with the automated browser (no API shortcuts, no database edits):
+
+1. **Admin, Curricula:** added the level "TEST المستوى النموذجي: القراءة الأولى" and a lesson of type letter, "TEST حرف الباء (الدرس النموذجي)".
+2. **Admin, lesson editor:** saved the intro text; added three cards: a text card (بَ), an image card (a letter picture uploaded through the file input, with caption) and an audio card (a short test tone, clearly captioned as a test sound); added three exercises: "أي كلمة تبدأ بحرف الباء؟" (3 options), "ما هذا الحرف؟" (with a picture, 3 options) and "كم نقطة تحت حرف الباء؟" (4 options).
+3. **Preview:** played the whole lesson in the editor's preview: 3 of 3 right = 100%.
+4. **Review and publish:** publish was disabled until the review tick; ticked, published the lesson, then published the level.
+5. **Foundation teacher, Assignments:** assigned that lesson to her student.
+6. **Student:** the lesson appeared in the curriculum as the current lesson; the lesson screen showed the text, the picture (loaded) and the audio control; exercise 2 showed its picture; answered 2 of 3 right: result 67%.
+7. **Teacher, Report:** the lesson shows as completed, 67%, with today's date; the summary moved to 2 of 6 completed, average 59%. The printable page lists the same rows.
+
+Screenshots: `screenshots/edu-021-sample-lesson-editor.png`, `edu-021-student-lesson.png`, `edu-021-report.png`, `edu-021-report-print-page.png`. The picture and tone are stand-ins generated for testing (`seed/assets/`); Moataz's real content replaces them, as the plan says (content is not the agent's job).
+
+### Findings from this run
+- **Install banner (BUGS.md EDU-B2):** the app's floating "install the app" banner covers the student's main button. The lesson screen now leaves space below its buttons so they can scroll clear of it.
+- **Test tooling, not a product bug:** the report's "Print / PDF" button opens the print dialog on its own, which freezes an automated browser; the print page was checked with that call switched off.
