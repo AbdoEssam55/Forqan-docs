@@ -52,6 +52,13 @@ Yes for screens 8 (editor), 9 (assignments) and 11 (report): tree, editor with l
 - **Likely wider effect (not checked):** the app's older picture uploads (profile photos, logos) use the same decoding check and probably failed on the live server too. This fix should cover them; worth a quick try of a profile photo upload.
 - **Lesson:** anything that uses native libraries needs one run on Linux before release.
 
+## Change requested after going live: a student can follow one track or both (2026-12-20)
+- **Problem (reported by Abdo, from the live site):** the track step of "إضافة طالب" was a single choice, so a student could not be registered on both the Quran and the Foundation track at once (the "add the other track" button on the student page was the only way).
+- **Change:** the two cards are now switches. A student can follow the Quran track, the Foundation track, or both, and at least one is required before saving. Saving enrols every chosen track (one call per track; if one fails it is named and the other still saves). No backend change: a student could already hold both tracks on one account.
+- **Checked locally:** the toggle in all four states (none, either, both); a student registered through the real wizard with both tracks has two active enrolments (confirmed in the database) and the student page says "enrolled in both tracks"; 8 new unit tests; type-check, 115 unit tests and the production build pass.
+- **Status:** committed as frontend `365d41b` on branch `fix/student-tracks-both` (pushed to GitHub); **not yet merged into `main`, so not yet live**.
+- **Test account:** asked for by Abdo (an admin with Education access to try this on the live site). Checked locally: an Admin created through the normal staff-user endpoint reaches the editor, assignments, reports and the students area. **Not created on the live site yet.**
+
 ## Test content loaded on the live site (2026-12-20, curriculum only)
 Loaded with the seed script's guarded live mode as `emergency@alforqan.com` (password to be changed, it was shared in chat): 4 levels and 14 lessons titled "TEST بيانات: ..." (2 live levels, 1 draft, 1 empty; lessons of every type with text, picture and audio cards and exercises of 2 to 6 options). Read back from the live site: all pictures and the audio are served, there are no assignments and no foundation students, and a repeat run adds nothing. No students, logins or assignments were created, so nothing shows outside the Education screens. To remove it, delete the four levels on the Curricula page. Stray files from diagnosis: one test tone and one test picture (each about 10 KB) sit unused on the server's media disk.
 
