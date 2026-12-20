@@ -187,3 +187,6 @@ The local test database keeps all of this data.
 ## EDU-062: one-page Arabic guide for Moataz (2026-12-20)
 `guide/guide-moataz-ar.pdf` (print-ready, one A4 page) and its source `guide/guide-moataz-ar.html` with the screenshots in `guide/img/` (taken from the real screens, using the sample lesson). Seven numbered steps, each with a picture: add a level, add a lesson, add cards (text, picture, audio and the file limits), add exercises (2 to 6 options, correct answer, optional picture), try it as the student sees it, review and publish, assign to students; plus a "remember" box (an edit removes the review tick, used content is unpublished and never deleted, copy, reordering, reports).
 Checked: it renders on exactly one page (the PDF has one page) and every picture loads. Written for Moataz in plain Arabic with no technical terms; the closing line sends questions to Abdo. Worth a read-through by Abdo before it goes to Moataz.
+
+## Correction: picture upload was only verified on Windows (2026-12-20)
+The EDU-012 picture checks above ran against a local Windows server. On the live Linux server pictures were refused until the SkiaSharp Linux library was added (backend `e08baba`); see `STAGE-5-REPORT.md`, "Fix after going live". After the fix, picture upload on the live site answers 200 and the loaded test curriculum serves its pictures.

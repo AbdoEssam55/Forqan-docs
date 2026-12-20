@@ -37,12 +37,23 @@ Yes for screens 8 (editor), 9 (assignments) and 11 (report): tree, editor with l
 - Q8 (review): a review tick on the lesson, no separate reviewer role.
 
 ## Published live (2026-12-20)
-- **Backend** `40849df` and **frontend** `aa6f661` were merged into `main` of both repos and pushed, which runs the automatic build and the rolling deploy; the docs repo was merged too (`1175210`).
+- **Backend** `40849df` (plus the fix `e08baba` below) and **frontend** `aa6f661` were merged into `main` of both repos and pushed, which runs the automatic build and the rolling deploy; the docs repo was merged too (`1175210`).
 - **Checked from outside, without logging in:** before the deploy the new routes (`Education/Content/Tree`, `Assignments/Options`, `Reports/Students`) answered 404; after, they answer 401 (they exist and want a login). The new pages `education/assignments` and `education/reports` went from 404 to 200. Health checks answered 200 on both sites the whole time (no downtime). The backend deploy took about 3 minutes, the frontend about 3 minutes.
 - **The migration** `AddEducationLessonReview` ran at the backend's start-up (the new version only answers after its migrations succeed). It adds three columns to our own `EducationLessons` table, which has no rows in production, so no existing data was touched. I took it that "publish it live after the Stage 5 tests" included approving this migration.
 - **No production backup was taken this time** (the Stage 1 to 4 deploy had one). Not taken because the change is additive on an empty table and a rollback is a re-run of the older commit (Actions, Re-run jobs, or an older image tag in Coolify). The last backups are from 2026-12-12.
 - **Who sees it:** unchanged. The section is still behind the `Education` flag and the admin-only claim, so only the three admin accounts that hold the Education claim see the new screens; students and parents see nothing until a student is enrolled on the Foundation track.
 - **Not checked in production:** a logged-in look at the new screens, since that needs an account holding the Education claim (the TEST accounts exist only on the local database; no test data was added to production). Please open Curricula, Assignments and Education reports once as an admin.
+
+## Fix after going live: picture upload on the Linux server (2026-12-20)
+- **What was wrong:** the first attempt to load test content onto the live site found that **every picture upload was refused** ("unsupported or damaged file"), while audio worked. SkiaSharp (the library that checks and shrinks pictures) only brings its native part for Windows and macOS; the deployed server is Linux, so decoding failed. All my earlier checks ran on Windows, so they could not show it.
+- **Reproduced on real Linux** (the official .NET 8 SDK image, run from Docker Desktop): before the fix 2 of 16 picture tests failed with `Unable to load shared library 'libSkiaSharp'`; with the fix 17 of 17 pass.
+- **Fix** (backend `e08baba`, deployed): the package `SkiaSharp.NativeAssets.Linux.NoDependencies` (same version); a missing native library is now a clear, logged server error instead of "damaged file"; a test fails if the Linux package is ever removed. Live check after the deploy: picture upload answers 200.
+- **Effect while it was broken:** from the Stage 5 deploy until this fix, adding a picture card or exercise picture in the live editor failed. Nobody had content there yet, so no data was lost.
+- **Likely wider effect (not checked):** the app's older picture uploads (profile photos, logos) use the same decoding check and probably failed on the live server too. This fix should cover them; worth a quick try of a profile photo upload.
+- **Lesson:** anything that uses native libraries needs one run on Linux before release.
+
+## Test content loaded on the live site (2026-12-20, curriculum only)
+Loaded with the seed script's guarded live mode as `emergency@alforqan.com` (password to be changed, it was shared in chat): 4 levels and 14 lessons titled "TEST بيانات: ..." (2 live levels, 1 draft, 1 empty; lessons of every type with text, picture and audio cards and exercises of 2 to 6 options). Read back from the live site: all pictures and the audio are served, there are no assignments and no foundation students, and a repeat run adds nothing. No students, logins or assignments were created, so nothing shows outside the Education screens. To remove it, delete the four levels on the Curricula page. Stray files from diagnosis: one test tone and one test picture (each about 10 KB) sit unused on the server's media disk.
 
 ## Still open
 1. Review the Arabic wording of the assignment alerts (`STAGE-5-VERIFICATION.md`, EDU-018) and the guide for Moataz (`guide/guide-moataz-ar.pdf`).
