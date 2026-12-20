@@ -11,17 +11,23 @@ Builds, through the real API (so every rule and alert behaves exactly as for rea
   * student activity: finished lessons with different scores, one in progress, one untouched
   * (optional, --backdate) older activity, so the teacher dashboard shows "needs follow-up" students
 
-LOCAL ONLY. It refuses to run unless the API is on localhost, and --backdate only edits the local database.
+LOCAL by default. It refuses to run unless the API is on localhost, and --backdate only edits the local database.
+The ONE exception is a deliberate, curriculum-only load onto the live site (the Education section is hidden there, and only
+admins holding the Education claim see it): it needs  --curriculum-only --yes-this-is-production  together, creates no students,
+no logins and no assignments, and --dry-run shows what it would add without writing anything.
 It is safe to run again: everything is matched by its TEST title / user name and skipped when it exists.
 Credentials are NOT stored here; give them through environment variables:
 
   EDU_SEED_ADMIN_USER, EDU_SEED_ADMIN_PASSWORD      a local tenant admin
   EDU_SEED_TEACHER_USER, EDU_SEED_TEACHER_PASSWORD  the local TEST foundation teacher (optional; enables a teacher-made assignment)
   EDU_SEED_STUDENT_PASSWORD                         the password given to the new fake students
-Optional: EDU_SEED_API (default http://localhost:5145), EDU_SEED_TENANT (default alforqan),
+Optional: EDU_SEED_PREFIX (level-title prefix, default "TEST بيانات"; must contain TEST), EDU_SEED_API (default http://localhost:5145), EDU_SEED_TENANT (default alforqan),
           EDU_SEED_DB (default Alf_Edu_Dev_App, used only by --backdate through sqlcmd on the local server ".")
 
-Usage:  python stage5-local-test-seed.py [--backdate]
+Usage:  python stage5-local-test-seed.py [--backdate]                                   (local: everything)
+        python stage5-local-test-seed.py --curriculum-only [--dry-run]                      (local: curriculum only)
+        EDU_SEED_API=https://api.alforqan.vip python stage5-local-test-seed.py \
+            --curriculum-only --yes-this-is-production [--dry-run]                          (live: curriculum only)
 """
 import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request, uuid
 from datetime import datetime, timedelta, timezone
@@ -29,13 +35,27 @@ from datetime import datetime, timedelta, timezone
 BASE = os.environ.get("EDU_SEED_API", "http://localhost:5145").rstrip("/")
 TENANT = os.environ.get("EDU_SEED_TENANT", "alforqan")
 DB = os.environ.get("EDU_SEED_DB", "Alf_Edu_Dev_App")
+PREFIX = os.environ.get("EDU_SEED_PREFIX", "TEST بيانات")   # every level title starts with this (it must contain TEST)
+if "TEST" not in PREFIX:
+    sys.exit("EDU_SEED_PREFIX must contain the word TEST, so seeded content is always recognisable.")
 API = BASE + "/API/V01"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 
+ARGS = set(sys.argv[1:])
+DRY_RUN = "--dry-run" in ARGS
+CURRICULUM_ONLY = "--curriculum-only" in ARGS
 host = urllib.parse.urlparse(BASE).hostname
-if host not in ("localhost", "127.0.0.1", "::1"):
-    sys.exit(f"Refusing to run: {BASE} is not a local server. This script creates fake data and is for local use only.")
+IS_LOCAL = host in ("localhost", "127.0.0.1", "::1")
+if not IS_LOCAL:
+    # The live site: only the curriculum, only on purpose. Nothing below this point has touched the network yet.
+    if not (CURRICULUM_ONLY and "--yes-this-is-production" in ARGS):
+        sys.exit(f"Refusing to run: {BASE} is not a local server.\n"
+                 "Loading onto the live site is allowed only as  --curriculum-only --yes-this-is-production  (no students, no logins, no assignments).")
+    if "--backdate" in ARGS:
+        sys.exit("--backdate edits a local database and cannot be used with a live site.")
+    if not BASE.startswith("https://"):
+        sys.exit("The live site must be reached over https.")
 
 def env(name, required=True):
     v = os.environ.get(name)
@@ -43,7 +63,12 @@ def env(name, required=True):
         sys.exit(f"Missing environment variable {name} (see the top of this file).")
     return v
 
+DRY_COUNT = {"writes_skipped": 0}
+
 def call(method, path, token=None, body=None, raw=None, ctype="application/json"):
+    if DRY_RUN and method != "GET" and not path.startswith("/Authentication/"):
+        DRY_COUNT["writes_skipped"] += 1                       # nothing is written in a dry run: pretend it worked
+        return 200, {"data": {"id": "dry-" + uuid.uuid4().hex[:8], "url": "/education/images/dry-run.png", "created": 0, "skipped": 0, "items": []}}
     data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
     req = urllib.request.Request(API + path, method=method, data=data, headers={"Content-Type": ctype, "X-Tenant-Code": TENANT})
     if token:
@@ -85,6 +110,10 @@ def sql(query):
                        capture_output=True, text=True, encoding="utf-8")
     return r.stdout.strip()
 
+def say(message):
+    if DRY_RUN:
+        print("  would add ->", message)
+
 C = "/Education/Content"
 stats = {"levels": 0, "lessons": 0, "students": 0, "assignments": 0, "lessons_played": 0}
 
@@ -119,6 +148,7 @@ def build_content(admin, m):
             return levels[title]["id"], {x["title"] for x in levels[title]["lessons"]}
         s, d = call("POST", C + "/Levels", admin, {"title": title, "description": description})
         stats["levels"] += 1
+        say(f"level  : {title}")
         return d["data"]["id"], set()
 
     def lesson(level_id, existing, title, ltype, intro, cards, exercises, reviewed, publish):
@@ -126,6 +156,7 @@ def build_content(admin, m):
             return
         s, d = call("POST", f"{C}/Levels/{level_id}/Lessons", admin, {"title": title, "type": ltype, "text": intro})
         lid = d["data"]["id"]; stats["lessons"] += 1; lesson_ids[title] = lid
+        say(f"lesson : {title}  ({len(cards)} cards, {len(exercises)} exercises, {'published' if publish else 'draft'})")
         for kind, text, url, caption in cards:
             call("POST", f"{C}/Lessons/{lid}/Cards", admin, {"kind": kind, "text": text, "mediaUrl": url, "caption": caption})
         for e in exercises:
@@ -142,7 +173,7 @@ def build_content(admin, m):
         return {"question": question, "options": options, "correct": correct_index, "image": image}
 
     # ---- level A: letters (published), every lesson type with cards and exercises
-    a, ex_a = level("TEST بيانات: الحروف الهجائية", "مستوى تجريبي: حروف وحركات ومقاطع وكلمات", True)
+    a, ex_a = level(f"{PREFIX}: الحروف الهجائية", "مستوى تجريبي: حروف وحركات ومقاطع وكلمات", True)
     lesson(a, ex_a, "TEST حرف الألف", LETTER, "نتعلّم حرف الألف.", [(TEXT, "أ", None, "أَرْنَب"), (IMAGE, None, m["img1"], "شكل الحرف"), (AUDIO, None, m["aud"], "صوت تجريبي")],
            [E("أي كلمة تبدأ بحرف الألف؟", ["أرنب", "بطة"], 0), E("ما هذا الحرف؟", ["أ", "ب", "ت"], 0, m["img2"])], True, True)
     lesson(a, ex_a, "TEST حرف الباء", LETTER, "نتعلّم حرف الباء.", [(TEXT, "ب", None, "بَطَّة"), (IMAGE, None, m["img1"], None)],
@@ -157,7 +188,7 @@ def build_content(admin, m):
     lesson(a, ex_a, "TEST درس مسودة بلا مراجعة", LETTER, None, [(TEXT, "ج", None, None)], [], False, False)
 
     # ---- level B: sentences and reading (published, mixed states)
-    b, ex_b = level("TEST بيانات: الجمل والقراءة", "مستوى تجريبي: جمل وقراءة وكتابة", True)
+    b, ex_b = level(f"{PREFIX}: الجمل والقراءة", "مستوى تجريبي: جمل وقراءة وكتابة", True)
     lesson(b, ex_b, "TEST جملة: هذا بيت", SENTENCE, "نقرأ جملة قصيرة.", [(TEXT, "هذا بَيْتٌ", None, "جملة")],
            [E("ماذا نقرأ؟", ["هذا بيت", "هذه بطة"], 0, m["img1"])], True, True)
     lesson(b, ex_b, "TEST جملة: بابا في البيت", SENTENCE, None, [(TEXT, "بابا في البيت", None, None), (AUDIO, None, m["aud"], None)],
@@ -168,9 +199,9 @@ def build_content(admin, m):
     lesson(b, ex_b, "TEST درس فارغ", WORD, "درس بلا بطاقات ولا تمارين (مسودة).", [], [], False, False)
 
     # ---- level C: a whole draft level, level D: empty
-    c, ex_c = level("TEST بيانات: مستوى مسودة", "لم يُنشر بعد", False)
+    c, ex_c = level(f"{PREFIX}: مستوى مسودة", "لم يُنشر بعد", False)
     lesson(c, ex_c, "TEST درس في مستوى مسودة", LETTER, None, [(TEXT, "ح", None, None)], [E("ما هذا؟", ["ح", "خ"], 0)], True, False)
-    level("TEST بيانات: مستوى فارغ", None, False)
+    level(f"{PREFIX}: مستوى فارغ", None, False)
 
     # remember every exercise answer (also for lessons that already existed), so students can play them
     s, d = call("GET", C + "/Tree", admin)
@@ -182,8 +213,9 @@ def build_content(admin, m):
             lesson_ids[x["title"]] = x["id"]
     s, d = call("GET", C + "/Tree", admin)
     final_levels = {l["title"]: l for l in d["data"]["levels"]}
-    for t in ("TEST بيانات: الحروف الهجائية", "TEST بيانات: الجمل والقراءة"):
-        call("POST", f"{C}/Levels/{final_levels[t]['id']}/Publish", admin)   # needs a live lesson; ignored if already live
+    for t in (f"{PREFIX}: الحروف الهجائية", f"{PREFIX}: الجمل والقراءة"):
+        if t in final_levels:
+            call("POST", f"{C}/Levels/{final_levels[t]['id']}/Publish", admin)   # needs a live lesson; ignored if already live
     return final_levels, correct, lesson_ids
 
 # ------------------------------------------------------------------ students
@@ -286,11 +318,25 @@ def open_only(student_token):
 def main():
     backdate = "--backdate" in sys.argv
     admin = login(env("EDU_SEED_ADMIN_USER"), env("EDU_SEED_ADMIN_PASSWORD"))
-    pw = env("EDU_SEED_STUDENT_PASSWORD")
-    print("Curriculum ...")
-    m = media(admin)
+    pw = env("EDU_SEED_STUDENT_PASSWORD", required=not CURRICULUM_ONLY)
+    print("Curriculum ..." + (" (dry run: nothing is written)" if DRY_RUN else ""))
+    # upload the sample files only when something is missing, so a repeat run leaves no duplicate files behind
+    s, tree = call("GET", C + "/Tree", admin)
+    have = {l["title"]: len(l["lessons"]) for l in (tree.get("data") or {}).get("levels", [])}
+    complete = (have.get(f"{PREFIX}: الحروف الهجائية", 0) >= 8 and have.get(f"{PREFIX}: الجمل والقراءة", 0) >= 5
+                and f"{PREFIX}: مستوى مسودة" in have and f"{PREFIX}: مستوى فارغ" in have)
+    m = {"img1": None, "img2": None, "aud": None} if complete else media(admin)
     levels, correct, lessons = build_content(admin, m)
-    A = levels["TEST بيانات: الحروف الهجائية"]["id"]; B = levels["TEST بيانات: الجمل والقراءة"]["id"]
+    if CURRICULUM_ONLY:
+        verb = "Would add" if DRY_RUN else "Added"
+        print(f"\n{verb}: {stats['levels']} levels and {stats['lessons']} lessons (cards, pictures, audio and exercises included)."
+              + (f" Writes skipped: {DRY_COUNT['writes_skipped']}." if DRY_RUN else ""))
+        print("No students, logins, assignments or activity were created (curriculum only).")
+        return
+    A_check = levels.get(f"{PREFIX}: الحروف الهجائية")
+    if A_check is None:
+        sys.exit("The curriculum is not there yet (dry run?). Run without --dry-run first.")
+    A = levels[f"{PREFIX}: الحروف الهجائية"]["id"]; B = levels[f"{PREFIX}: الجمل والقراءة"]["id"]
     print("Students ...")
     kids = build_students(admin, pw)
     teacher_id = set_teachers(admin, kids)
