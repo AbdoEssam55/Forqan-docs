@@ -52,3 +52,5 @@ To give a foundation teacher access later: edit that teacher's claims and add th
 - **Content rights gate (Q11, open):** no Nour Al-Bayan text, images or audio enters the database until Abdo confirms the institute has permission or buys the material. Only the course name "منهج نور البيان" is entered.
 - **Course layer:** a course sits above levels (EDU-067), modelled on Aya Kids' separate curricula.
 - **Aya Kids finding:** their page says each child has a separate profile with reports on letters and verses, so per-student progress is not our only edge. See `PLAN-ADDENDUM-2026-12-20.md`.
+- **Q11 answered (Abdo, 2026-12-20): the institute has permission to use the Nour Al-Bayan material.** Content may now be added; the actual lesson text, pictures and audio come from Moataz's level one (EDU-009c).
+- **The hidden rollout is unchanged.** The whole Education section stays behind the `Education` flag and the admin-only claim until the entire plan is finished, and only then is it turned on.
