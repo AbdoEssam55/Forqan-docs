@@ -69,3 +69,9 @@ Loaded with the seed script's guarded live mode as `emergency@alforqan.com` (pas
 
 ## Time
 Stage 5 was done in this working session (about 21 working days in the plan's estimate, so not comparable to a human schedule).
+
+## Course layer live, test content replaced (2026-12-20, EDU-067)
+- **Deployed:** backend `7380e5b` (migration `AddEducationCourses`, approved by Abdo: a new table plus one nullable column, index and foreign key on `EducationLevels`) and frontend `3d5de70`. Checked from outside: the new course route answers 401 and a made-up route answers 404; health 200 throughout. Still behind the `Education` flag and the admin-only claim.
+- **Removed:** the six levels titled "TEST بيانات: ..." (the four loaded earlier plus two copies made since) with their lessons. Nothing else was touched.
+- **Added:** one draft course "منهج نور البيان" with six empty draft levels (الحروف وأشكالها، الحركات، المدود، السكون، التنوين، الشدّة), taken from the progression the Aya Kids page lists. They are placeholders to be renamed or reordered once Moataz confirms level one. No lessons, text, pictures or audio. Nothing is visible to students (drafts).
+- **Not checked:** a logged-in look at the new screens in the browser, and a browser run against a local database. Unit tests, type-check and the production build passed.

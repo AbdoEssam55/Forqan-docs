@@ -43,3 +43,14 @@ To give a foundation teacher access later: edit that teacher's claims and add th
 - **Exercise kinds (EDU-013):** the plan names none, so Stage 5 keeps multiple choice with an optional image. No `Kind` column.
 - **Q8 (review step):** a "reviewed" tick on the lesson that must be set before publish. No separate reviewer role. This needs one new column on `EducationLessons`; the migration is shown to Abdo before any shared or production database.
 - **Q4 (notifications), agreed by Abdo:** use the existing in-platform notifications (`AppNotification` and the real-time publisher). Alert the student and linked parents when a level or lesson is assigned or cancelled, not on every edit. No alert to the teacher on completion for now. Arabic wording is reviewed by Abdo, with no English terms inside Arabic sentences. Alerts go only to students with an active Foundation enrollment, with a test.
+
+
+## Decisions from the owner's addendum (2026-12-20)
+- **Scope exclusion:** the platform builds no video and no screen sharing. Teaching stays on Google Meet or Zoom with the teacher sharing her screen. The platform provides the interactive layer only: whiteboard, games, contests. Nobody adds video later without Abdo's decision.
+- **Recorded lectures are deferred.** Live sessions only for now (Abdo, 2026-12-20).
+- **The memorization (hifz) side is untouched.** The owner said it is fine as it is.
+- **Content rights gate (Q11, open):** no Nour Al-Bayan text, images or audio enters the database until Abdo confirms the institute has permission or buys the material. Only the course name "منهج نور البيان" is entered.
+- **Course layer:** a course sits above levels (EDU-067), modelled on Aya Kids' separate curricula.
+- **Aya Kids finding:** their page says each child has a separate profile with reports on letters and verses, so per-student progress is not our only edge. See `PLAN-ADDENDUM-2026-12-20.md`.
+- **Q11 answered (Abdo, 2026-12-20): the institute has permission to use the Nour Al-Bayan material.** Content may now be added; the actual lesson text, pictures and audio come from Moataz's level one (EDU-009c).
+- **The hidden rollout is unchanged.** The whole Education section stays behind the `Education` flag and the admin-only claim until the entire plan is finished, and only then is it turned on.
