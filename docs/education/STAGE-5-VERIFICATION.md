@@ -79,3 +79,27 @@ Backend: 701 pass, one old failure (`HifzProgressHelperTests`). Frontend: 92 uni
 
 ### Kept test data
 The test database now keeps the content built during these checks (levels "TEST ...", lessons with cards and exercises, one exercise with a recorded student answer) so Stage 5 can be tested by hand. A full seed script covering every part of the section is planned for the end of Stage 5.
+
+## EDU-014: drafts, review, publish, unpublish, copy (2026-12-20)
+
+### Migration (needs Abdo's approval before any shared or production database)
+`AddEducationLessonReview`: three new columns on our own `EducationLessons` table and nothing else: `IsReviewed` (bit, default 0), `ReviewedAt` (datetime2, null), `ReviewedByUserId` (nvarchar(450), null). Existing rows get "not reviewed". The snapshot diff contains only those columns. Applied so far only to the local development database (`Alf_Edu_Dev_App`) by starting the API; **not applied to production**. Production has no Education content yet, so nothing there changes meaning.
+
+### Rules (Q8 default: a review tick, no separate reviewer role)
+- A lesson can be published only when it has at least one card or exercise AND the review tick is set.
+- Any content edit (details, cards, exercises) clears the tick. A lesson that is already live stays live (students are not pulled out of a lesson) but shows "needs review" until it is ticked again. Un-ticking is not an edit.
+- A level can be published only when one of its lessons is live. Students see a lesson only when the lesson AND its level are published and the level is assigned.
+- Unpublish is always allowed; students keep their progress and history.
+- Copy lesson / copy level: an unreviewed draft with its own cards and exercises (pictures and audio are shared files, not duplicated). A copy of a level copies all its lessons.
+
+### API, real tokens (29 checks, all passed)
+Publish before review refused (409); reviewed but empty lesson refused (400); a level with no live lesson refused (400); review tick; publish; level publish; edit after publishing keeps it live and clears the review; the real TEST student sees the published lesson (not the draft), the exercises carry no correct answer, the server marks the answer, and an unpublished lesson or level disappears for the student while the progress row stays; copies are drafts with the same content; unused copies can be deleted; foundation teacher, student and parent are refused (403) on review, publish, unpublish and copy.
+
+### Browser (as the TEST admin)
+In the lesson editor: the empty lesson shows what blocks publishing and the button is disabled; adding a card clears the tick; ticking it enables publish; publish and unpublish update the badges. In the tree: draft lessons show a disabled publish button with the reason as a tooltip; copy lesson and copy level work; unused copies were deleted through the delete dialog. Screenshot: `screenshots/edu-014-tree-publish-copy.png`.
+
+### Mistake in my own test, worth knowing
+My first cleanup tried to delete the real level 3 (not its copy) by mistake; the delete guard refused it twice (the level has students and an assignment), and nothing was lost. This is the guard working as designed.
+
+### Tests
+Backend: 710 pass, one old failure (`HifzProgressHelperTests`). Frontend: 95 unit tests pass; type-check and lint clean.
