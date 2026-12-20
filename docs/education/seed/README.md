@@ -1,6 +1,6 @@
 # Education test data (fake, local only)
 
-Two ways to get test data into a LOCAL environment. Never run either against production.
+Test data for the Education section. The SQL starter and the full set are LOCAL only. The curriculum alone may also be loaded onto the live site on purpose (see "Loading the curriculum onto the live site").
 
 | File | What it does |
 |------|--------------|
@@ -29,3 +29,18 @@ The script refuses to run unless the API address is `localhost`.
 - Every alert that real use produces (assignment alerts to students and parents) is produced too, because it all goes through the real API.
 
 Existing TEST accounts (admin, foundation teacher, Quran teacher, students, parents) are used as they are; their passwords are in the private notes, not here.
+
+## Loading the curriculum onto the live site (curriculum only)
+The Education section is hidden in production (the `Education` flag plus the admin-only claim), so test content there can be tried freely by the few admins who see the section. Only the **curriculum** is loaded: levels, lessons, cards, pictures, audio and exercises, all titled "TEST ...". No students, logins, assignments or activity are created, so nothing appears anywhere else in the app (the shared student lists, leaderboard, fee and attendance screens are untouched).
+
+```
+EDU_SEED_API=https://api.alforqan.vip  EDU_SEED_ADMIN_USER=...  EDU_SEED_ADMIN_PASSWORD=...
+python docs/education/seed/stage5-local-test-seed.py --curriculum-only --yes-this-is-production --dry-run   # shows what it would add, writes nothing
+python docs/education/seed/stage5-local-test-seed.py --curriculum-only --yes-this-is-production             # does it
+```
+- The login must be an admin who holds the Education access claim.
+- Both flags are required together, the address must be `https`, and `--backdate` is refused.
+- It is safe to repeat: a second run adds nothing and uploads no more files (checked).
+- It adds 4 levels and 14 lessons and uploads 3 tiny files (about 13 KB) to the media folder.
+- **To remove it:** open the Curricula page and delete the four levels whose names start with "TEST بيانات:" (the trash button; nobody is assigned, so they delete cleanly, with their lessons, cards and exercises). The three small files stay on the server's media disk, which is harmless.
+- To try the student side on the live site you register your own TEST student (the normal registration screen with the Foundation track) and assign something to them; the script deliberately does not create people.
