@@ -56,3 +56,26 @@ Backend: 696 pass; the only failure is the old `HifzProgressHelperTests` one (on
 
 ### Not captured
 A screenshot of the lesson editor with cards (the checks above were by automated browser; the page layout screenshot should be taken in the final Stage 5 pass).
+
+## Drag and drop in the tree (EDU-011 open item, tested 2026-12-20 by automated browser)
+Dragging a lesson onto another lesson of the same level reorders it ("order saved", still in that order after a reload); dropping a lesson onto a lesson of a different level is ignored; dragging a level's handle onto another level reorders the levels and survives a reload. Note: the "install the app" banner at the bottom of the screen can cover a drop target on small windows; it is part of the existing app, not of the editor.
+
+## EDU-013: exercise editor and student-identical preview (2026-12-20)
+
+### What it is
+Multiple-choice exercises on a lesson (the plan names no other kind): a question, an optional picture, 2 to 6 different options, one correct answer. Add, edit, reorder (arrows) and delete. Preview: the editor renders the student's own lesson screen component, fed from the saved lesson; answers are marked on the page (the editor knows the correct answer) and never recorded, and the preview has a restart button and no links into the student area. No schema change.
+
+### API, real tokens (20 checks, all passed)
+Add; refuse blank question, one option, seven options, empty option, duplicate options, correct answer outside the list, negative index and an outside picture URL (all 400); missing lesson 404; reorder (a partial list is refused); edit; the lesson detail returns exercises in order with the correct answer; the tree counts them; an exercise a student answered cannot be deleted (409) while an unused one can; foundation teacher, student and parent are refused (403) on add, edit, delete and reorder.
+
+### Browser (as the TEST admin)
+Add an exercise with a picture upload and three options; a duplicate option is refused with a clear message; reorder with the arrows; edit and save. Preview: played the whole lesson: nothing is marked before answering, a wrong pick shows red and the right one green, a right pick shows the success sentence, and the score is correct (0 of 4 gives 0%, 2 of 4 gives 50%). Screenshot: `screenshots/edu-013-lesson-editor-with-exercises.png` (taken on the preview's result screen).
+
+### Bug found by reading the code while building this (Stage 4 code), fixed
+The student screen showed an exercise's picture from the raw stored address (the same problem EDU-012 fixed for cards), so exercise pictures would have been broken for students. It now uses the shared address helper.
+
+### Tests
+Backend: 701 pass, one old failure (`HifzProgressHelperTests`). Frontend: 92 unit tests pass; type-check and lint clean (the two old unused-import warnings in the student player were removed).
+
+### Kept test data
+The test database now keeps the content built during these checks (levels "TEST ...", lessons with cards and exercises, one exercise with a recorded student answer) so Stage 5 can be tested by hand. A full seed script covering every part of the section is planned for the end of Stage 5.
