@@ -12,7 +12,7 @@ Owners: Abdo (UI and review), Omar (final approval on open questions), Moataz (c
 | 2 | Tracks: choice at registration, track card, add the other track | Done. |
 | 3 | Foundation teacher dashboard | Done. |
 | 4 | Student learning: content tables, curriculum, lesson, exercises, progress, parent read-only | Done. |
-| 5 | Content editor, assignment screen, progress report, guide | Built and tested on the Stage 5 branches (2026-12-20); going live is a separate step. See `STAGE-5-REPORT.md`. |
+| 5 | Content editor, assignment screen, progress report, guide | Done and live in production since 2026-12-20 (still admin-only behind the flag). See `STAGE-5-REPORT.md`. |
 | 6 | Games (Gradual Erasure and three more) | **Not started.** |
 | 7 | Live whiteboard and sessions | **Not started.** |
 | 8 | Stabilization, load tests, bug list, rollout plan | **Not started.** |

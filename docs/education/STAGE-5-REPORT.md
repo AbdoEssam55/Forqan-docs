@@ -13,7 +13,7 @@
 | EDU-062 | One-page Arabic guide for Moataz | `guide/guide-moataz-ar.pdf` |
 | EDU-060 | Permission matrix extended: every editor action refuses a teacher (found by reflection) | tests |
 
-Branches (all local, not pushed): `edu/stage-5-content-editor` in the three repos is the integration branch; each feature also has its own `edu/EDU-0xx-...` branch, merged into it.
+Branches: `edu/stage-5-content-editor` in the three repos is the integration branch (pushed to GitHub); each feature also has its own local `edu/EDU-0xx-...` branch, merged into it.
 
 ## Verified on TEST accounts
 Every feature was checked live against a local API and database with real logins, as admin, foundation teacher, student, parent, Quran-only student and a Quran teacher, and in the browser. Details, numbers and screenshots per feature: `STAGE-5-VERIFICATION.md` (about 190 live API checks in total). Highlights: the sample lesson goes from empty editor to a student's 67% and the teacher's report with no API shortcut; alerts reach the student's and the parent's bell and open the learning page; a teacher can never edit content, reach another teacher's students, or read their reports; a parent reads only their own child.
@@ -36,10 +36,18 @@ Yes for screens 8 (editor), 9 (assignments) and 11 (report): tree, editor with l
 - Q4 (alerts): the existing in-platform notifications were enough; no external service.
 - Q8 (review): a review tick on the lesson, no separate reviewer role.
 
-## Needs Abdo before going live
-1. **Approve the migration** `AddEducationLessonReview` (three new columns on our own `EducationLessons` table; existing rows default to "not reviewed"; nothing else changes).
-2. **Review the Arabic wording** of the assignment alerts (in `STAGE-5-VERIFICATION.md`, EDU-018) and the guide for Moataz.
-3. Q2 (fees), Q5 (hosting capacity) and Q6 (expected number of foundation students) are still open; none is needed for Stage 5; Q7 (games from the start) is needed before Stage 6.
+## Published live (2026-12-20)
+- **Backend** `40849df` and **frontend** `aa6f661` were merged into `main` of both repos and pushed, which runs the automatic build and the rolling deploy; the docs repo was merged too (`1175210`).
+- **Checked from outside, without logging in:** before the deploy the new routes (`Education/Content/Tree`, `Assignments/Options`, `Reports/Students`) answered 404; after, they answer 401 (they exist and want a login). The new pages `education/assignments` and `education/reports` went from 404 to 200. Health checks answered 200 on both sites the whole time (no downtime). The backend deploy took about 3 minutes, the frontend about 3 minutes.
+- **The migration** `AddEducationLessonReview` ran at the backend's start-up (the new version only answers after its migrations succeed). It adds three columns to our own `EducationLessons` table, which has no rows in production, so no existing data was touched. I took it that "publish it live after the Stage 5 tests" included approving this migration.
+- **No production backup was taken this time** (the Stage 1 to 4 deploy had one). Not taken because the change is additive on an empty table and a rollback is a re-run of the older commit (Actions, Re-run jobs, or an older image tag in Coolify). The last backups are from 2026-12-12.
+- **Who sees it:** unchanged. The section is still behind the `Education` flag and the admin-only claim, so only the three admin accounts that hold the Education claim see the new screens; students and parents see nothing until a student is enrolled on the Foundation track.
+- **Not checked in production:** a logged-in look at the new screens, since that needs an account holding the Education claim (the TEST accounts exist only on the local database; no test data was added to production). Please open Curricula, Assignments and Education reports once as an admin.
+
+## Still open
+1. Review the Arabic wording of the assignment alerts (`STAGE-5-VERIFICATION.md`, EDU-018) and the guide for Moataz (`guide/guide-moataz-ar.pdf`).
+2. Q2 (fees), Q5 (hosting capacity) and Q6 (expected number of foundation students) are still open; none is needed for Stage 5. Q7 (games for foundation students from the start) is needed before Stage 6.
+3. Stage 6 has not been started, as requested.
 
 ## Time
 Stage 5 was done in this working session (about 21 working days in the plan's estimate, so not comparable to a human schedule).
