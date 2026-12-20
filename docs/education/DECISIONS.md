@@ -37,3 +37,10 @@ To give a foundation teacher access later: edit that teacher's claims and add th
 - **Learner permission:** `LearnEducationClaim` for Student and Parent roles; every learner request is also checked against the student's active Foundation enrollment (parents: only their own linked children).
 - **Marking:** exercises are marked on the server; the correct answer is never sent before the student answers.
 - **Q3 files (default taken):** local server storage. **Q7 (default):** the same games for foundation content. **Q8 (default):** a reviewed flag on lessons. **Q2:** not built. **Stage 7:** polling, no WebSocket.
+
+
+## Decisions taken for Stage 5 (2026-12-20)
+- **Q3 (answered from code):** media is stored locally. `FileService` writes to `wwwroot/images/...` and `wwwroot/audios/...`, served by `UseStaticFiles`. Stage 5 adds an Education file owner and an audio upload method. Images are resized and re-encoded with SkiaSharp (already a dependency).
+- **Exercise kinds (EDU-013):** the plan names none, so Stage 5 keeps multiple choice with an optional image. No `Kind` column.
+- **Q8 (review step):** a "reviewed" tick on the lesson that must be set before publish. No separate reviewer role. This needs one new column on `EducationLessons`; the migration is shown to Abdo before any shared or production database.
+- **Q4 (notifications), agreed by Abdo:** use the existing in-platform notifications (`AppNotification` and the real-time publisher). Alert the student and linked parents when a level or lesson is assigned or cancelled, not on every edit. No alert to the teacher on completion for now. Arabic wording is reviewed by Abdo, with no English terms inside Arabic sentences. Alerts go only to students with an active Foundation enrollment, with a test.
