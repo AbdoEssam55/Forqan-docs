@@ -12,7 +12,7 @@ Owners: Abdo (UI and review), Omar (final approval on open questions), Moataz (c
 | 2 | Tracks: choice at registration, track card, add the other track | Done. |
 | 3 | Foundation teacher dashboard | Done. |
 | 4 | Student learning: content tables, curriculum, lesson, exercises, progress, parent read-only | Done. |
-| 5 | Content editor, assignment screen, progress report, guide | **Not started.** |
+| 5 | Content editor, assignment screen, progress report, guide | Built and tested on the Stage 5 branches (2026-12-20); going live is a separate step. See `STAGE-5-REPORT.md`. |
 | 6 | Games (Gradual Erasure and three more) | **Not started.** |
 | 7 | Live whiteboard and sessions | **Not started.** |
 | 8 | Stabilization, load tests, bug list, rollout plan | **Not started.** |
@@ -59,7 +59,7 @@ Plan size: about 100 working days in total. Stages 1 to 4 are about 24 of those 
 
 ## 5. Still to do
 
-### Stage 5 (about 21 days): content editor, assignment, report
+### Stage 5 (about 21 days): content editor, assignment, report (built, see `STAGE-5-REPORT.md`)
 EDU-011 curriculum tree with drag to reorder; EDU-012 lesson editing with image and audio upload and compression; EDU-013 exercise editor and student-identical preview; EDU-014 drafts, publish, unpublish, copy lesson or level, review step; EDU-018 assignment screen (level or lesson to a student or group, start date, edit, cancel; replaces the seeded assignments); EDU-020 progress report with PDF and image export, parents see their own children only; EDU-021 one real sample lesson built through the editor; EDU-062 one-page guide for Moataz.
 
 ### Stage 6 (about 17 days): games
