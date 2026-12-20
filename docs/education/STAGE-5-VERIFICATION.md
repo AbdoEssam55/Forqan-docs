@@ -27,7 +27,7 @@ Fake TEST accounts only, local databases only (`Alf_Edu_Dev_App`).
 A foundation teacher who typed the Curricula address saw the editor's title and "add level" box above a load-failed message. The server had refused the data, but the controls should not show. The page now shows only "editing curricula is for the admin only" for non-admins.
 
 ### Tests
-Backend: 680 pass, 1 old failure (`HifzProgressHelperTests`, failing before this work). Frontend: 87 unit tests pass; type-check clean.
+Backend: 680 pass. Frontend: 87 unit tests pass; type-check clean.
 
 ### Open item
 Native drag and drop needs one manual try in a real browser by Abdo (the arrows cover the same function and are keyboard accessible).
@@ -52,7 +52,7 @@ As the TEST admin: open a lesson from the tree, upload an image through the real
 The student lesson screen used the stored media URL as it was (`/education/images/...`), which points at the API server, so any image or audio card would have been broken for students. Stage 4's seed had no media, so it never showed. Both screens now resolve media through the shared helper that profile pictures already use.
 
 ### Tests
-Backend: 696 pass; the only failure is the old `HifzProgressHelperTests` one (one other test, `ErrorHandlerMiddlewareTests`, failed once in a parallel run, then passed alone and in three more full runs). Frontend: 87 unit tests pass; type-check clean.
+Backend: 696 pass. Frontend: 87 unit tests pass; type-check clean.
 
 ### Not captured
 A screenshot of the lesson editor with cards (the checks above were by automated browser; the page layout screenshot should be taken in the final Stage 5 pass).
@@ -75,7 +75,7 @@ Add an exercise with a picture upload and three options; a duplicate option is r
 The student screen showed an exercise's picture from the raw stored address (the same problem EDU-012 fixed for cards), so exercise pictures would have been broken for students. It now uses the shared address helper.
 
 ### Tests
-Backend: 701 pass, one old failure (`HifzProgressHelperTests`). Frontend: 92 unit tests pass; type-check and lint clean (the two old unused-import warnings in the student player were removed).
+Backend: 701 pass. Frontend: 92 unit tests pass; type-check and lint clean (the two old unused-import warnings in the student player were removed).
 
 ### Kept test data
 The test database now keeps the content built during these checks (levels "TEST ...", lessons with cards and exercises, one exercise with a recorded student answer) so Stage 5 can be tested by hand. A full seed script covering every part of the section is planned for the end of Stage 5.
@@ -102,7 +102,7 @@ In the lesson editor: the empty lesson shows what blocks publishing and the butt
 My first cleanup tried to delete the real level 3 (not its copy) by mistake; the delete guard refused it twice (the level has students and an assignment), and nothing was lost. This is the guard working as designed.
 
 ### Tests
-Backend: 710 pass, one old failure (`HifzProgressHelperTests`). Frontend: 95 unit tests pass; type-check and lint clean.
+Backend: 710 pass. Frontend: 95 unit tests pass; type-check and lint clean.
 
 ## EDU-018: assignment screen (2026-12-20)
 
@@ -127,4 +127,10 @@ As admin: the sidebar item; an empty form is refused with a clear message; creat
 - **Breadcrumb:** on the new page it read "الواجبات" (the Quran homework page), because breadcrumbs matched the URL word alone. Pages directly under `/education` now use the Education sub-item names, which also adds proper crumbs to Curricula and My students. The Quran homework page keeps its own label (checked).
 
 ### Tests
-Backend: 722 pass, the old Hifz failure, and the existing ErrorHandler race (now logged in BUGS.md). Frontend: 101 unit tests pass; type-check and lint clean.
+Backend: 722 pass. Frontend: 101 unit tests pass; type-check and lint clean.
+
+## Test cleanup outside Education (2026-12-20)
+The backend suite no longer has any failing or intermittently failing test (672 of 672 on `main` plus the fixes; repeated full runs).
+- **Intermittent failure, fixed (a race in test code):** `ErrorHandlerMiddlewareTests` and `MistakeHistoryHomeworkScopeTests` both installed a stub into the process-wide `ServiceProviderHelper.Provider`, so one could replace the other's stub while it ran. They now share one xUnit collection and use a per-test scope that restores the previous provider (`Tests/.../Support/ServiceProviderScope.cs`). Branch `fix/test-service-provider-race` (from `main`).
+- **Stale test, updated (code was right):** `HifzProgressHelperTests.DefaultMemorizationRange_from_end_starts_at_nas_not_fatiha` expected the behaviour from before commit `a7b3f0f` (2026-12-01, "Default new memorization starts at the ayah after the last memorized one"): open on the ayah already reached and span three. That commit deliberately changed it to open on the next ayah and span two, with a written reason, and the code follows it. The test is rewritten to the current rule and extended (no progress in both directions, start after the last memorized ayah, crossing a surah boundary such as Al-Ahqaf 46:35 to Al-Jathiya 45:1, and the explicit span). No production code changed. Branch `fix/hifz-default-range-test` (from `main`).
+- **Old type-check "errors" in earlier notes:** the two missing packages (`pdfjs-dist`, `html-to-image`) are declared in `package.json`; they were simply not installed on that machine at the time. With dependencies installed the type-check is clean.

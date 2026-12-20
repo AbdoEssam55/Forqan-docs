@@ -32,7 +32,7 @@ Checked read-only on production before the push: **one student**, who is past a 
 
 ## Checked
 
-- Backend: 662 tests pass. One fails and was already failing on `main`: `HifzProgressHelperTests.DefaultMemorizationRange_from_end_starts_at_nas_not_fatiha`.
+- Backend: 662 tests pass. (Afterwards, on 2026-12-20, one older test, `HifzProgressHelperTests.DefaultMemorizationRange_...`, was rewritten: it still described the rule before 2026-12-01 (open on the ayah already reached, span three) while the code follows the deliberate newer rule (open on the next ayah, span two). No production code changed.)
 - Frontend: 82 unit tests pass, typecheck is clean, `next build` succeeds.
 
 ## Not checked

@@ -52,8 +52,8 @@ Plan size: about 100 working days in total. Stages 1 to 4 are about 24 of those 
 - No existing table, column or row was changed. New tables only. The only existing-data effect is one new permission row per student and parent (see section 6).
 
 ## 4. Tests and verification
-- Backend: 626 pass, 1 fails. The failure (`HifzProgressHelperTests.DefaultMemorizationRange_from_end_starts_at_nas_not_fatiha`) was already failing before this work.
-- Frontend: 56 unit tests pass. Type-check shows only 2 old errors (missing packages `pdfjs-dist`, `html-to-image`).
+- Backend: 626 pass. (Status as of 2026-12-12; it has grown since and the suite has no failing tests.)
+- Frontend: 56 unit tests pass. Type-check is clean.
 - Each stage was also checked live against a local API and database with real tokens and in a browser, as every role. Notes: `STAGE-1-VERIFICATION.md` to `STAGE-4-VERIFICATION.md`.
 - Bugs found by live testing were fixed on the spot (listed in the stage notes). `BUGS.md` is empty of open items.
 

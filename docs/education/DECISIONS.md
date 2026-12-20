@@ -20,8 +20,7 @@ Status as of 2026-12-11. "Answered from code" means I read the repos; "Open" nee
 - **Stack:** the backend is ASP.NET Core with EF Core and SQL Server; the frontend is Next.js. Not "Next.js with a relational database".
 - **Foundation teacher employee record:** the plan assumes an employee record with no login. In this codebase a `Teacher` row requires a `UserId` (a login) and carries `BaseSalary`. So the foundation teacher is an existing Teacher account plus the claim. Nothing to link, no second record.
 - **Feature flags** already exist (host-managed, per tenant, `TenantFeatureFlags`). EDU-007 reuses them with key `Education`; nothing new was invented.
-- **Existing test baseline:** `HifzProgressHelperTests.DefaultMemorizationRange_from_end_starts_at_nas_not_fatiha` fails on main before any of our changes.
-- Frontend `npx tsc --noEmit` reports 2 existing errors (`pdfjs-dist`, `html-to-image` not installed).
+- Test baseline: none to work around (the older failing backend test and the two missing-package type-check messages were cleaned up on 2026-12-20, see `STAGE-5-VERIFICATION.md`).
 
 ## How "admin only until the end" is enforced
 
