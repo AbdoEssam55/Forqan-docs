@@ -177,3 +177,9 @@ Screenshots: `screenshots/edu-021-sample-lesson-editor.png`, `edu-021-student-le
 ### Findings from this run
 - **Install banner (BUGS.md EDU-B2):** the app's floating "install the app" banner covers the student's main button. The lesson screen now leaves space below its buttons so they can scroll clear of it.
 - **Test tooling, not a product bug:** the report's "Print / PDF" button opens the print dialog on its own, which freezes an automated browser; the print page was checked with that call switched off.
+
+## Test data for hand testing (2026-12-20)
+`seed/stage5-local-test-seed.py` (with `seed/README.md`) builds a rich fake data set through the real API: a varied curriculum (live, draft and empty levels; every lesson type; text, picture and audio cards; reviewed and unreviewed; with and without exercises), eight extra fake students with different progress (finished, partly finished, in progress, untouched, starting later, needing follow-up), and assignments in every state (whole level, single lesson, future start, cancelled, made by a teacher). It refuses to run on anything but a local server, takes passwords from environment variables, and is safe to repeat (a rerun adds nothing: checked).
+Read back through the app's own API after seeding: the teacher dashboard shows 6 students and 2 needing follow-up; reports show completed lessons with scores of 100, 75, 25 and 0; the tree shows 5 live levels, 2 draft levels and one empty.
+Two mistakes of mine in the script were found and fixed while building it: it treated the API's "201 Created" for a new student as a failure, and its accuracy setting made every answer right. Neither affects the app.
+The local test database keeps all of this data.
