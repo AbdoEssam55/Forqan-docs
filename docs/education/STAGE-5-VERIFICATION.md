@@ -103,3 +103,28 @@ My first cleanup tried to delete the real level 3 (not its copy) by mistake; the
 
 ### Tests
 Backend: 710 pass, one old failure (`HifzProgressHelperTests`). Frontend: 95 unit tests pass; type-check and lint clean.
+
+## EDU-018: assignment screen (2026-12-20)
+
+### What it is (screen 9)
+"التكليفات" under the Education sidebar item, for admins and foundation teachers. Assign a whole level or a single lesson to one student or to a group (a chosen set of students), with an optional start date; edit the start date; cancel (the row stays as history). No schema change: it uses the Stage 4 `EducationAssignments` table, so the seeded rows now show in the same list.
+
+### Rules
+- An admin can assign to any student with an active Foundation enrollment; a foundation teacher only to her own students (the enrollment's teacher). If any chosen student is not allowed, nothing is created.
+- Only published content a student could actually open: a published level, or a published lesson inside a published level. Drafts are refused (409).
+- The same active assignment again is skipped, not duplicated. A cancelled one can be given again.
+- Alerts (Q4, as agreed): the student and each linked parent get an in-platform alert (the existing bell, with the live push) when something is assigned and when it is cancelled; never on a date edit; never for a student without an active Foundation enrollment; a failing live push does not fail the request. Clicking the alert opens the learner's learning page. Wording (Arabic, no English terms inside): title "تكليف جديد" / "إلغاء تكليف"; student: "تم تكليفك بمستوى جديد: {العنوان}" (or "بدرس"), with "(يبدأ في {التاريخ})" when the start is later; parent: "تم تكليف الطالب {الاسم} بمستوى جديد: {العنوان}"; cancel: "تم إلغاء تكليف المستوى: {العنوان}" and for the parent "... للطالب {الاسم}: ...". **Abdo to review this wording.**
+- Two new notification types (`EducationAssigned`, `EducationAssignmentCancelled`) are stored as a number in an existing column; no migration.
+
+### API, real tokens (33 checks, all passed)
+Admin options list only Foundation students and published levels (the draft level is hidden); a teacher's options list only her own student; a teacher assigns to her student; the student's and the parent's bells show the Arabic alert (the parent's names the child) and an unrelated Quran-only student gets nothing; a repeat is skipped with no second alert; a teacher naming another teacher's student is refused (403) and nothing is created; an admin assigns a lesson to a group with a start date; both targets, no students, unknown level and a draft level are refused (400, 400, 404, 409); a student with no Foundation track is refused (403); lists are scoped (teacher: hers; admin: all); date edit saves with no alert; a teacher cannot edit or cancel another teacher's student's assignment (404); cancel keeps the row and alerts the student and parent; cancelling twice gives 409; student, parent, Quran-only student and a Quran teacher (no access claim) get 403 on every call; no token 401.
+
+### Browser
+As admin: the sidebar item; an empty form is refused with a clear message; create a lesson assignment for both students with a start date (rows show "not started yet"); edit a date; cancel through the confirmation dialog; the cancelled tab keeps the history. As the foundation teacher: only her student in the list and in the dialog. As the student: the bell shows the alert and clicking it lands on the learning page. Screenshots: `screenshots/edu-018-assignment-dialog.png`, `screenshots/edu-018-assignments-list.png`.
+
+### Bugs found while building, fixed
+- **My Arabic wording:** a unit test caught "بـمستوى" (a stray tatweel); fixed to "بمستوى" / "بدرس".
+- **Breadcrumb:** on the new page it read "الواجبات" (the Quran homework page), because breadcrumbs matched the URL word alone. Pages directly under `/education` now use the Education sub-item names, which also adds proper crumbs to Curricula and My students. The Quran homework page keeps its own label (checked).
+
+### Tests
+Backend: 722 pass, the old Hifz failure, and the existing ErrorHandler race (now logged in BUGS.md). Frontend: 101 unit tests pass; type-check and lint clean.
